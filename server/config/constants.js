@@ -2,7 +2,7 @@
 
 const CONSTANTS = {
   // Stock Thresholds
-  LOW_STOCK_THRESHOLD: 5,
+  LOW_STOCK_THRESHOLD: 10,
 
   // Server Config
   DEFAULT_PORT: 5000,

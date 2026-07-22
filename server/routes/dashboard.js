@@ -1,4 +1,6 @@
+const { LOW_STOCK_THRESHOLD } = require('../config/constants');
 // server/routes/dashboard.js
+
 const express = require('express');
 const router = express.Router();
 const Order = require('../models/Order');
@@ -50,9 +52,22 @@ router.get('/', verifyFirebaseToken, verifyAdmin, async (req, res) => {
     const totalCustomers = uniqueCustomers.length;
 
     // ── 3. KPI: Products Low on Stock ─────────────────────────────────────
-    const LOW_STOCK_THRESHOLD = 10;
+    const { lowStockThreshold } = req.query;
+let thresholdToUse = LOW_STOCK_THRESHOLD;
+
+if (lowStockThreshold) {
+  const parsedThreshold = parseInt(lowStockThreshold, 10);
+  
+  if (isNaN(parsedThreshold) || parsedThreshold <= 0 || parsedThreshold > 1000) {
+    return res.status(400).json({ 
+      error: "lowStockThreshold must be a positive integer up to 1000." 
+    });
+  }
+  
+  thresholdToUse = parsedThreshold;
+}
     const lowStockCount = await Product.countDocuments({
-      stock: { $ne: null, $lt: LOW_STOCK_THRESHOLD },
+      stock: { $ne: null, $lt: thresholdToUse },
     });
 
     // ── 4. Chart: Revenue Over Time ───────────────────────────────────────
